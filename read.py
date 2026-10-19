@@ -5,19 +5,20 @@ def read_config(file_name: str) -> dict[str, str] | None:
 
     try:
         with open(file_name, "r") as file:
-            line = line.strip()
-            if not line or line.startswith("#"):
-                continue
+            for line in file:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
 
-            if "=" not in line:
-                print(f"Error: expected KEY=VALUE")
-                return None
+                if "=" not in line:
+                    print(f"Error: expected KEY=VALUE")
+                    return None
 
-            key, value = line.split("=", 1)
-            key = key.strip()
-            if not key:
-                print(f"Error: empty key")
-                return None
+                key, value = line.split("=", 1)
+                key = key.strip()
+                if not key:
+                    print(f"Error: empty key")
+                    return None
 
             config[key] = value.strip()
     except OSError as e:
