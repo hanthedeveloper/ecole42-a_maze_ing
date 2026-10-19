@@ -1,0 +1,21 @@
+Batı  Güney  Doğu  Kuzey
+ 3      2      1     0      ← bit numarası
+
+1010 : 2^3 + 2^1 = 10 : a
+      |  |
+      |  |
+1011 :
+      |  |
+      |__|
+
+1111 : 2^3 + 2^2 + 2^1 + 2^0 = 15 : f
+       __
+      |  |
+      |__|
+
+
+
+dfs:
+0,0 dan basla, seed e gore bulundugun noktanın komsularından bırıne gıt. gıdılen noktaları ısaretle ve bı daha gıtme.
+gıdıcek yerın yoksa bır adım gerı don, hala yoksa bı adım daha gerı don.
+basladıgın yere donersen maze ı uretmıs olursun
