@@ -1,7 +1,35 @@
+from dataclasses import dataclass
+
 REQUIRED_KEYS = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
 
+@dataclass
+class Config:
+    width: int
+    height: int
+    entry: tuple[int, int]
+    exit: tuple[int, int]
+    output_file: str
+    perfect: bool
+
+def parse_config(config_dict: dict[str, str]) -> Config:
+    w = int(config_dict["WIDTH"])
+    h = int(config_dict["HEIGHT"])
+    ent = parse_point(config_dict["ENTRY"])
+    ex = parse_point(config_dict["EXIT"])
+    of = config_dict["OUTPUT_FILE"]
+    p = config_dict["PERFECT"] == "True"
+
+    return Config(
+        width=w,
+        height=h,
+        entry=ent,
+        exit=ex,
+        output_file=of,
+        perfect=p,
+    )
+
 def read_config(file_name: str) -> dict[str, str] | None:
-    config: dict[str, str] = {}
+    config_dict: dict[str, str] = {}
 
     try:
         with open(file_name, "r") as file:
@@ -19,13 +47,12 @@ def read_config(file_name: str) -> dict[str, str] | None:
                 if not key:
                     print(f"Error: empty key")
                     return None
-
-            config[key] = value.strip()
+                config_dict[key] = value.strip()
     except OSError as e:
         print(f"Error: cannot read '{file_name}': {e}")
         return None
 
-    return config
+    return config_dict
 
 def parse_point(value: str) -> tuple[int, int]:
     parts = value.split(",")
@@ -34,16 +61,16 @@ def parse_point(value: str) -> tuple[int, int]:
 
     return int(parts[0].strip()), int(parts[1].strip())
 
-def validate_config(config: dict[str, str]) -> bool:
-    missing = [key for key in REQUIRED_KEYS if key not in config]
+def validate_config(config_dict: dict[str, str]) -> bool:
+    missing = [key for key in REQUIRED_KEYS if key not in config_dict]
     if missing:
         for key in missing:
             print(f"Error: {key} is not in the config file.")
         return False
 
     try:
-        width = int(config["WIDTH"])
-        height = int(config["HEIGHT"])
+        width = int(config_dict["WIDTH"])
+        height = int(config_dict["HEIGHT"])
     except ValueError:
         print("Error: WIDTH and HEIGHT must be integers.")
         return False
@@ -51,14 +78,14 @@ def validate_config(config: dict[str, str]) -> bool:
         print("Error: WIDTH and HEIGHT must be greater than 0.")
         return False
 
-    if config["PERFECT"] not in ("True", "False"):
+    if config_dict["PERFECT"] not in ("True", "False"):
         print("Error: PERFECT must be True or False.")
         return False
 
     points: list[tuple[int, int]] = []
     for key in ("ENTRY", "EXIT"):
         try:
-            x, y = parse_point(config[key])
+            x, y = parse_point(config_dict[key])
         except ValueError as e:
             print(f"Error: {key}: {e}")
             return False
@@ -72,3 +99,5 @@ def validate_config(config: dict[str, str]) -> bool:
         return False
 
     return True
+
+if __name__ == "__main__":
