@@ -1,9 +1,11 @@
+## burda maze olusturma kısmı var sadece
+
 import random
 
 class MazeGenerator:
     def __init__(
-                self, width: int, height: int, seed: str | None: None,
-                entry: tuple[int, int], exit: tuple[int, int], perfect: bool
+                self, width: int, height: int, entry: tuple[int, int],
+                exit: tuple[int, int], perfect: bool, seed: int | None = None
                 ) -> None:
                 self.width = width
                 self.height = height
@@ -14,4 +16,4 @@ class MazeGenerator:
                 self.maze_num = random.Random(seed)
 
     def dfs_generate():
-        
+

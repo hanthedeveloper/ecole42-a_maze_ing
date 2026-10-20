@@ -1,0 +1,1 @@
+## ana dosya maın dosyası gıbı dıger dosyalardakı funclar kullanılcak

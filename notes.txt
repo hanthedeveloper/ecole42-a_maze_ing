@@ -19,3 +19,12 @@ dfs:
 0,0 dan basla, seed e gore bulundugun noktanın komsularından bırıne gıt. gıdılen noktaları ısaretle ve bı daha gıtme.
 gıdıcek yerın yoksa bır adım gerı don, hala yoksa bı adım daha gerı don.
 basladıgın yere donersen maze ı uretmıs olursun
+
+
+read
+maze cozme
+cıktının yonlerını de tutma
+
+
+maze ı hex e donusturme
+maze uretme
