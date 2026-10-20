@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import sys
 
 REQUIRED_KEYS = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
 
@@ -10,6 +11,9 @@ class Config:
     exit: tuple[int, int]
     output_file: str
     perfect: bool
+    seed: int | None = None
+    algorithm: str = ""
+    animate: bool = False
 
 def parse_config(config_dict: dict[str, str]) -> Config:
     w = int(config_dict["WIDTH"])
@@ -19,6 +23,12 @@ def parse_config(config_dict: dict[str, str]) -> Config:
     of = config_dict["OUTPUT_FILE"]
     p = config_dict["PERFECT"] == "True"
 
+    s: int | None = None
+    if "SEED" in config_dict:
+        s = int(config_dict["SEED"])
+    else:
+        s = None
+
     return Config(
         width=w,
         height=h,
@@ -26,9 +36,10 @@ def parse_config(config_dict: dict[str, str]) -> Config:
         exit=ex,
         output_file=of,
         perfect=p,
+        seed=s
     )
 
-def read_config(file_name: str) -> dict[str, str] | None:
+def read(file_name: str) -> dict[str, str] | None:
     config_dict: dict[str, str] = {}
 
     try:
@@ -39,13 +50,13 @@ def read_config(file_name: str) -> dict[str, str] | None:
                     continue
 
                 if "=" not in line:
-                    print(f"Error: expected KEY=VALUE")
+                    print("Error: expected KEY=VALUE")
                     return None
 
                 key, value = line.split("=", 1)
                 key = key.strip()
                 if not key:
-                    print(f"Error: empty key")
+                    print("Error: empty key")
                     return None
                 config_dict[key] = value.strip()
     except OSError as e:
@@ -61,7 +72,7 @@ def parse_point(value: str) -> tuple[int, int]:
 
     return int(parts[0].strip()), int(parts[1].strip())
 
-def validate_config(config_dict: dict[str, str]) -> bool:
+def validate(config_dict: dict[str, str]) -> bool:
     missing = [key for key in REQUIRED_KEYS if key not in config_dict]
     if missing:
         for key in missing:
@@ -100,4 +111,23 @@ def validate_config(config_dict: dict[str, str]) -> bool:
 
     return True
 
+def doitall(arg: list[str]) -> Config | None:
+    if len(arg) != 2:
+        print("Usage: python3 a_maze_ing.py <config_file>")
+        return None
+
+    config_dict = read(arg[1])
+    if config_dict is None:
+        return None
+
+    if not validate(config_dict):
+        return None
+
+    return parse_config(config_dict)
+
 if __name__ == "__main__":
+    cfg = doitall(sys.argv)
+    if cfg is None:
+        sys.exit(1)
+    else:
+        print(cfg)
