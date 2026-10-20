@@ -152,11 +152,3 @@ def doitall(arg: list[str]) -> Config | None:
         return None
 
     return parse_config(config_dict)
-
-
-if __name__ == "__main__":
-    cfg = doitall(sys.argv)
-    if cfg is None:
-        sys.exit(1)
-    else:
-        print(cfg)
