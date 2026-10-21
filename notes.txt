@@ -28,3 +28,11 @@ cıktının yonlerını de tutma
 
 maze ı hex e donusturme
 maze uretme
+
+
+try:
+    grid = read_maze(path)
+    moves = solve(grid, entry, exit_)
+    write_solution(path, entry, exit_, moves)
+except (OSError, ValueError) as e:
+    print(f"Error: {e}")

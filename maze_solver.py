@@ -17,6 +17,22 @@ def write_solution(output_file: str, entry: tuple[int, int],
         f.write(f"{exit_[0]},{exit_[1]}\n")
         f.write("".join(moves_to_solve) + "\n")
 
+print(read_maze("output.txt")) # lıstenın ılk elemanı dosyanın ılk satırı
 
-def solve_floodfill():
-    
+
+DIRECTIONS = [ # yön (kuzey-g-d-b), hangı bıt 0 ıse o duvar yok ornegın kuzey duvarı yoksa 0 ıncı bıt 0)
+    ("N", 0, 0, -1),
+    ("E", 1, 1, 0),
+    ("S", 2, 0, 1),
+    ("W", 3, -1, 0),
+]
+
+def chose_direction(maze: list[list[int]]):
+    len_maze = len(maze)
+    len_maze_list = len(maze[0])
+
+    for outside in range(len_maze):
+        for inside in range(len_maze_list):
+            for d in DIRECTIONS:
+                direction, bit, x, y = d
+                if 
