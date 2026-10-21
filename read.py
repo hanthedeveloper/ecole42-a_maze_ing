@@ -1,3 +1,9 @@
+"""Configuration file handling for the A-Maze-ing project.
+
+This module reads a ``KEY=VALUE`` configuration file, validates its
+content and converts it into a typed :class:`Config` object.
+"""
+
 from dataclasses import dataclass
 import sys
 
@@ -8,6 +14,21 @@ DISPLAY_MODES = ["ascii", "mlx"]
 
 @dataclass
 class Config:
+    """
+    Attributes:
+        width: Maze width, in number of cells.
+        height: Maze height, in number of cells.
+        entry: Entry cell coordinates.
+        exit: Exit cell coordinates.
+        output_file: Path of the file the maze is written to.
+        perfect: ``True`` if the maze must be perfect.
+        seed: Seed used for reproducible generation, or ``None`` for a
+            random one.
+        algorithm: Name of the generation algorithm.
+        animate: ``True`` to animate the maze generation.
+        display_mode: Rendering mode.
+    """
+
     width: int
     height: int
     entry: tuple[int, int]
@@ -21,6 +42,15 @@ class Config:
 
 
 def parse_point(value: str) -> tuple[int, int]:
+    """Parse a coordinate string of the form ``"x,y"``.
+    Args:
+        value: The raw string to parse.
+    Returns:
+        A tuple of integers.
+    Raises:
+        ValueError: If the string does not contain exactly two
+            comma-separated parts, or if a part is not an integer.
+    """
     parts = value.split(",")
     if len(parts) != 2:
         raise ValueError(f"'{value}' must look like x,y")
@@ -29,6 +59,15 @@ def parse_point(value: str) -> tuple[int, int]:
 
 
 def parse_config(config_dict: dict[str, str]) -> Config:
+    """Build a :class:`Config` from an already validated dictionary.
+    This function does not re-check the values.
+    Args:
+        config_dict: Mapping of configuration keys to their raw string
+            values, as returned by :func:`read`.
+    Returns:
+        A fully populated :class:`Config` instance. Optional keys that are
+        missing from ``config_dict`` keep their default values.
+    """
     config = Config(
         width=int(config_dict["WIDTH"]),
         height=int(config_dict["HEIGHT"]),
@@ -51,6 +90,16 @@ def parse_config(config_dict: dict[str, str]) -> Config:
 
 
 def read(config_file: str) -> dict[str, str] | None:
+    """Read a configuration file into a dictionary.
+    Empty lines and lines starting with ``#`` are ignored. Every other
+    line must follow the ``KEY=VALUE`` format. Error message is printed
+    on failure.
+    Args:
+        config_file: Path to the configuration file.
+    Returns:
+        A dictionary mapping each key to its stripped string value, or
+        ``None`` if the file cannot be read or contains a malformed line.
+    """
     config_dict: dict[str, str] = {}
 
     try:
@@ -78,6 +127,19 @@ def read(config_file: str) -> dict[str, str] | None:
 
 
 def validate(config_dict: dict[str, str]) -> bool:
+    """Check that a configuration dictionary is complete and consistent.
+    Verifies that all mandatory keys are present; ``WIDTH`` and
+    ``HEIGHT`` are positive integers, ``PERFECT`` is a boolean
+    string, ``ENTRY`` and ``EXIT`` are distinct points inside the
+    maze, and that the optional keys (``SEED``, ``ANIMATE``,
+    ``ALGORITHM``, ``DISPLAY_MODE``) hold valid values when present. An
+    error message is printed for a problem found.
+    Args:
+        config_dict: Mapping of configuration keys to their raw string
+            values, as returned by :func:`read`.
+    Returns:
+        ``True`` if the configuration is valid, ``False`` otherwise.
+    """
     missing = [key for key in REQUIRED_KEYS if key not in config_dict]
     if missing:
         for key in missing:
@@ -140,6 +202,17 @@ def validate(config_dict: dict[str, str]) -> bool:
 
 
 def doitall(arg: list[str]) -> Config | None:
+    """Run the full configuration pipeline from the command line.
+    Checks the command-line arguments, reads the configuration file,
+    validates it and converts it into a :class:`Config`. Error messages
+    are printed by the helper functions on failure.
+    Args:
+        arg: The command-line arguments. It must
+            contain exactly the script name and the config file path.
+    Returns:
+        A :class:`Config` instance, or ``None`` if the usage is wrong or
+        the configuration is unreadable or invalid.
+    """
     if len(arg) != 2:
         print("Usage: python3 a_maze_ing.py <config_file>")
         return None
