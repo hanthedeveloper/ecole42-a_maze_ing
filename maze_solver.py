@@ -19,7 +19,6 @@ def write_solution(output_file: str, entry: tuple[int, int],
 
 # print(read_maze("output.txt")) # lıstenın ılk elemanı dosyanın ılk satırı
 
-
 DIRECTIONS = [ # yön (kuzey-g-d-b), hangı bıt 0 ıse o duvar yok ornegın kuzey duvarı yoksa 0 ıncı bıt 0)
     ("N", 0, 0, -1),
     ("E", 1, 1, 0),
@@ -27,20 +26,34 @@ DIRECTIONS = [ # yön (kuzey-g-d-b), hangı bıt 0 ıse o duvar yok ornegın kuz
     ("W", 3, -1, 0),
 ]
 
-def chose_direction(maze: list[list[int]]):
+def chose_direction(maze: list[list[int]]) -> list[list[list[str]]]:
     len_maze = len(maze)
     len_maze_list = len(maze[0])
 
-    result = [[[]for _ in range(len_maze)]
-                                    for _ in range(len_maze_list)]
+    result = [[[]for _ in range(len_maze_list)] for _ in range(len_maze)]
     for outside in range(len_maze):
         for inside in range(len_maze_list):
             for d in DIRECTIONS:
-                direction, bit, x, y = d
-                if (maze[outside][inside] >> bit) & 1 == 0:
+                direction, bit, new_x, new_y = d
+                if (((maze[outside][inside]) >> bit) & 1) == 0:
                     result[outside][inside].append(d)
     return result
 
 
-r = chose_direction(read_maze("output.txt"))
-print(r)
+def solve_floodfill(file_name: str, entry: tuple[int, int],
+                   exit_: tuple[int, int]):
+    maze = read_maze(file_name)
+    open_walls = chose_direction(maze)
+
+    len_maze = len(maze)
+    len_maze_list = len(maze[0])
+
+    mesafe_listesi = [[-1 for _ in range(len_maze_list)] for _ in range(len_maze)]
+    mesafe_listesi[exit_[1]][exit_[0]] = 0
+    
+    point = exit[0], exit[1]
+    direction, bit, new_x, new_y = open_walls(point)
+    new_point = point[0] + new_x, point[1] + new_y
+    if new_point == -1
+        mesafe_listesi[point] = 1
+        visited.append(point)
