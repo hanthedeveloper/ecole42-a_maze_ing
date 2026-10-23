@@ -1,6 +1,16 @@
 from collections import deque
 
+
 def read_maze(output_file: str) -> list[list[int]]:
+    """Read the hexadecimal maze grid from an output file.
+    Reading stops at the first empty line.
+    Args:
+        output_file: Maze that converted to hex format.
+    Returns:
+        A rows of cells where each cell is an integer from 0 to 15
+        encoding its closed walls (bit 0=N, 1=E, 2=S, 3=W as
+        subject.pdf provides).
+    """
     maze_list: list[list[int]] = []
     with open(output_file) as f:
         for line in f:
@@ -13,26 +23,45 @@ def read_maze(output_file: str) -> list[list[int]]:
 
 def write_solution(output_file: str, entry: tuple[int, int],
                    exit_: tuple[int, int], moves_to_solve: list[str]) -> None:
+    """Append the entry, exit and solution path to an output file.
+    Args:
+        output_file: Path of the maze output file.
+        entry: Entry coordinates as (x, y).
+        exit_: Exit coordinates as (x, y).
+        moves_to_solve: Moves from entry to exit, each one of N, E, S, W.
+    """
     with open(output_file, "a") as f:
         f.write("\n")
         f.write(f"{entry[0]},{entry[1]}\n")
         f.write(f"{exit_[0]},{exit_[1]}\n")
         f.write("".join(moves_to_solve) + "\n")
 
-# print(read_maze("output.txt")) # lıstenın ılk elemanı dosyanın ılk satırı
 
-DIRECTIONS = [ # yön (kuzey-g-d-b), hangı bıt 0 ıse o duvar yok ornegın kuzey duvarı yoksa 0 ıncı bıt 0)
+DIRECTIONS = [
     ("N", 0, 0, -1),
     ("E", 1, 1, 0),
     ("S", 2, 0, 1),
     ("W", 3, -1, 0),
 ]
 
-def chose_direction(maze: list[list[int]]) -> list[list[list[tuple[str, int, int, int]]]]:
+
+def chose_direction(
+    maze: list[list[int]]
+) -> list[list[list[tuple[str, int, int, int]]]]:
+    """List the open directions of every cell.
+    A direction is open when its wall bit is 0.
+    Args:
+        maze: Grid of cells.
+    Returns:
+        A grid with the same shape as maze. Each cell holds the list of
+        open directions as tuples.
+    """
     len_maze = len(maze)
     len_maze_list = len(maze[0])
 
-    result = [[[]for _ in range(len_maze_list)] for _ in range(len_maze)]
+    result: list[list[list[tuple[str, int, int, int]]]] = [
+        [[] for _ in range(len_maze_list)] for _ in range(len_maze)
+    ]
     for outside in range(len_maze):
         for inside in range(len_maze_list):
             for d in DIRECTIONS:
@@ -43,10 +72,21 @@ def chose_direction(maze: list[list[int]]) -> list[list[list[tuple[str, int, int
 
 
 def fill(maze: list[list[int]], exit_: tuple[int, int]) -> list[list[int]]:
+    """Compute the distance from every cell to the exit.
+    The fill spreads from the exit with a queue, so each
+    cell receives its shortest distance. Unreachable cells keep -1.
+    Args:
+        maze: Grid of cells.
+        exit_: Exit coordinates as (x, y).
+    Returns:
+        A grid of distances to the exit, indexed as [y][x].
+    """
     len_maze = len(maze)
     len_maze_list = len(maze[0])
 
-    mesafe_listesi = [[-1 for _ in range(len_maze_list)] for _ in range(len_maze)]
+    mesafe_listesi = [
+        [-1 for _ in range(len_maze_list)] for _ in range(len_maze)
+    ]
     mesafe_listesi[exit_[1]][exit_[0]] = 0
 
     open_walls = chose_direction(maze)
@@ -64,7 +104,18 @@ def fill(maze: list[list[int]], exit_: tuple[int, int]) -> list[list[int]]:
 
     return mesafe_listesi
 
-def solve_floodfill(file_name: str, entry: tuple[int, int], exit_: tuple[int, int]) -> list[str]:
+
+def solve_floodfill(file_name: str, entry: tuple[int, int],
+                    exit_: tuple[int, int]) -> list[str]:
+    """Find the shortest path from entry to exit using flood fill.
+    Args:
+        file_name: Path of the maze output file.
+        entry: Entry coordinates as (x, y).
+        exit_: Exit coordinates as (x, y).
+    Returns:
+        The moves from entry to exit, each one of N, E, S, W.
+        The list is empty if the exit cannot be reached.
+    """
     maze = read_maze(file_name)
     open_walls = chose_direction(maze)
     filled = fill(maze, exit_)
@@ -84,9 +135,3 @@ def solve_floodfill(file_name: str, entry: tuple[int, int], exit_: tuple[int, in
                 y = new_y
                 break
     return final_moves
-
-
-
-if __name__ == "__main__":
-    moves = solve_floodfill("output.txt", (1, 1), (19, 14))
-    print("".join(moves), len(moves))
