@@ -201,7 +201,7 @@ def validate(config_dict: dict[str, str]) -> bool:
     return True
 
 
-def doitall(arg: list[str]) -> Config | None:
+def give_config(arg: list[str]) -> Config | None:
     """Run the full configuration pipeline from the command line.
     Checks the command-line arguments, reads the configuration file,
     validates it and converts it into a :class:`Config`. Error messages

@@ -1,5 +1,107 @@
-# once config dosyasını oku validate et. sonucta elınde bı obje var objenın de output_file ozellıgı var.
-# sonra maze uret output dosyası uretılmıs olur.
-# coz cagır.
-# draw cagır. 
+"""Main program of the A-Maze-ing project.
 
+Flow: read config -> generate maze -> write hex grid -> solve ->
+append the solution to the output file -> display / menu.
+"""
+
+import sys
+
+from read_validate_config import Config, give_config
+from maze_solver import solve_floodfill
+
+
+def generate_maze(cfg: Config, seed: int | None) -> list[list[int]]:
+    """Generate a maze from the config and return its grid.
+    Args:
+        cfg: The validated configuration.
+        seed: Seed to use (the menu passes a new one on regeneration).
+    Returns:
+        The maze as rows of cells, each cell an integer from 0 to 15
+        (bit 0=N, 1=E, 2=S, 3=W, 1 means the wall is closed).
+    """
+
+
+def write_maze(grid: list[list[int]], output_file: str) -> None:
+    """Write the maze grid as one hexadecimal digit per cell.
+    The file is opened in "w" mode, so it starts clean on every call.
+    The entry, exit and path lines are added later by write_solution.
+    Args:
+        grid: Rows of cells.
+        output_file: Path of the output file.
+    """
+    with open(output_file, "w") as f:
+        for row in grid:
+            f.write("".join(format(cell, "x") for cell in row) + "\n")
+
+
+def write_solution(output_file: str, entry: tuple[int, int],
+                   exit_: tuple[int, int], moves_to_solve: list[str]) -> None:
+    """Append the entry, exit and solution path to an output file.
+    Args:
+        output_file: Path of the maze output file.
+        entry: Entry coordinates as (x, y).
+        exit_: Exit coordinates as (x, y).
+        moves_to_solve: Moves from entry to exit, each one of N, E, S, W.
+    """
+    with open(output_file, "a") as f:
+        f.write("\n")
+        f.write(f"{entry[0]},{entry[1]}\n")
+        f.write(f"{exit_[0]},{exit_[1]}\n")
+        f.write("".join(moves_to_solve) + "\n")
+
+
+def solve_and_save(cfg: Config) -> list[str] | None:
+    """Solve the maze stored in the output file and append the path.
+    Args:
+        cfg: The validated configuration.
+    Returns:
+        The moves from entry to exit, or None if solving failed.
+    """
+    try:
+        moves = solve_floodfill(cfg.output_file, cfg.entry, cfg.exit)
+        if not moves:
+            print("Error: no path between entry and exit.")
+            return None
+        write_solution(cfg.output_file, cfg.entry, cfg.exit, moves)
+    except (OSError, ValueError, IndexError) as e:
+        print(f"Error: cannot solve '{cfg.output_file}': {e}")
+        return None
+    return moves
+
+
+def run_display(cfg: Config, moves: list[str]) -> None:
+    """Draw the maze and run the interactive menu.
+    Args:
+        cfg: The validated configuration.
+        moves: The solution path, shown or hidden on request.
+    """
+
+
+def main(argv: list[str]) -> int:
+    """Run the whole program.
+    Args:
+        argv: The command-line arguments (sys.argv).
+    Returns:
+        0 on success, 1 on error.
+    """
+    cfg = give_config(argv)
+    if cfg is None:
+        return 1
+
+    try:
+        grid = generate_maze(cfg, cfg.seed)
+        write_maze(grid, cfg.output_file)
+    except (OSError, ValueError) as e:
+        print(f"Error: {e}")
+        return 1
+
+    moves = solve_and_save(cfg)
+    if moves is None:
+        return 1
+
+    run_display(cfg, moves)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

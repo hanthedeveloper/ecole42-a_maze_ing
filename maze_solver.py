@@ -21,22 +21,6 @@ def read_maze(output_file: str) -> list[list[int]]:
     return maze_list
 
 
-def write_solution(output_file: str, entry: tuple[int, int],
-                   exit_: tuple[int, int], moves_to_solve: list[str]) -> None:
-    """Append the entry, exit and solution path to an output file.
-    Args:
-        output_file: Path of the maze output file.
-        entry: Entry coordinates as (x, y).
-        exit_: Exit coordinates as (x, y).
-        moves_to_solve: Moves from entry to exit, each one of N, E, S, W.
-    """
-    with open(output_file, "a") as f:
-        f.write("\n")
-        f.write(f"{entry[0]},{entry[1]}\n")
-        f.write(f"{exit_[0]},{exit_[1]}\n")
-        f.write("".join(moves_to_solve) + "\n")
-
-
 DIRECTIONS = [
     ("N", 0, 0, -1),
     ("E", 1, 1, 0),
