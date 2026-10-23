@@ -20,14 +20,15 @@ dfs:
 gıdıcek yerın yoksa bır adım gerı don, hala yoksa bı adım daha gerı don.
 basladıgın yere donersen maze ı uretmıs olursun
 
+from collections import deque
 
-read
-maze cozme
-cıktının yonlerını de tutma
+exit_ = "çıkış"
+queue = deque([exit_])
 
+queue.append("oda_1")
 
-maze ı hex e donusturme
-maze uretme
+item = queue.popleft() 
+print(item)
 
 
 try:
