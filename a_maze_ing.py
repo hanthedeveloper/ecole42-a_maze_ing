@@ -2,3 +2,4 @@
 # sonra maze uret output dosyası uretılmıs olur.
 # coz cagır.
 # draw cagır. 
+
