@@ -1,2 +1,0 @@
-23102026:
-maze cozme algorıtması floodfill sectım. 

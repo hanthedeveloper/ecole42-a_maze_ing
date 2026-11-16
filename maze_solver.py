@@ -29,7 +29,7 @@ DIRECTIONS = [
 ]
 
 
-def chose_direction(
+def choose_direction(
     maze: list[list[int]]
 ) -> list[list[list[tuple[str, int, int, int]]]]:
     """List the open directions of every cell.
@@ -55,25 +55,28 @@ def chose_direction(
     return result
 
 
-def fill(maze: list[list[int]], exit_: tuple[int, int]) -> list[list[int]]:
+def fill(
+    maze: list[list[int]],
+    exit_: tuple[int, int],
+    open_walls: list[list[list[tuple[str, int, int, int]]]],
+) -> list[list[int]]:
     """Compute the distance from every cell to the exit.
     The fill spreads from the exit with a queue, so each
     cell receives its shortest distance. Unreachable cells keep -1.
     Args:
         maze: Grid of cells.
         exit_: Exit coordinates as (x, y).
+        open_walls: Open directions of every cell, from choose_direction.
     Returns:
         A grid of distances to the exit, indexed as [y][x].
     """
     len_maze = len(maze)
     len_maze_list = len(maze[0])
 
-    mesafe_listesi = [
+    distances = [
         [-1 for _ in range(len_maze_list)] for _ in range(len_maze)
     ]
-    mesafe_listesi[exit_[1]][exit_[0]] = 0
-
-    open_walls = chose_direction(maze)
+    distances[exit_[1]][exit_[0]] = 0
 
     queue = deque([exit_])
     while queue:
@@ -82,11 +85,11 @@ def fill(maze: list[list[int]], exit_: tuple[int, int]) -> list[list[int]]:
             direction, bit, px, py = d
             new_x = x + px
             new_y = y + py
-            if mesafe_listesi[new_y][new_x] == -1:
+            if distances[new_y][new_x] == -1:
                 queue.append((new_x, new_y))
-                mesafe_listesi[new_y][new_x] = mesafe_listesi[y][x] + 1
+                distances[new_y][new_x] = distances[y][x] + 1
 
-    return mesafe_listesi
+    return distances
 
 
 def solve_floodfill(file_name: str, entry: tuple[int, int],
@@ -101,8 +104,8 @@ def solve_floodfill(file_name: str, entry: tuple[int, int],
         The list is empty if the exit cannot be reached.
     """
     maze = read_maze(file_name)
-    open_walls = chose_direction(maze)
-    filled = fill(maze, exit_)
+    open_walls = choose_direction(maze)
+    filled = fill(maze, exit_, open_walls)
 
     final_moves: list[str] = []
     x, y = entry
