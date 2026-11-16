@@ -1,19 +1,63 @@
-## burda maze olusturma kısmı var sadece
+"""Maze generator for the A-Maze-ing project.
+
+Each cell is an integer from 0 to 15 whose bits mark the CLOSED
+walls: 1 = North, 2 = East, 4 = South, 8 = West. The grid is
+indexed as grid[y][x].
+"""
 
 import random
 
+
+DIRECTIONS = [
+    ("N", 1,  0, -1),   # north: bit 1, x unchanged, y - 1
+    ("E", 2,  1,  0),   # east:  bit 2, x + 1
+    ("S", 4,  0,  1),   # south: bit 4, y + 1
+    ("W", 8, -1,  0),   # west:  bit 8, x - 1
+]
+
+
 class MazeGenerator:
+    """Generate a maze on a width x height grid of cells."""
+
     def __init__(
-                self, width: int, height: int, entry: tuple[int, int],
-                exit: tuple[int, int], perfect: bool, seed: int | None = None
-                ) -> None:
-                self.width = width
-                self.height = height
-                self.seed = seed
-                self.entry = entry
-                self.exit = exit_
-                self.perfect = perfect
-                self.maze_num = random.Random(seed)
+        self, width: int, height: int, entry: tuple[int, int],
+        exit: tuple[int, int], perfect: bool, seed: int | None = None
+    ) -> None:
+        """Store the settings; the grid is built by _build_grid().
 
-    def dfs_generate():
+        Args:
+            width: Number of columns.
+            height: Number of rows.
+            entry: Entry cell as (x, y).
+            exit: Exit cell as (x, y).
+            perfect: True for a single-path maze, False for Pac-Man mode.
+            seed: Seed for reproducible generation, or None.
+        """
+        self.width = width
+        self.height = height
+        self.entry = entry
+        self.exit = exit
+        self.perfect = perfect
+        self.seed = seed
+        self.rng = random.Random(seed)
 
+    def _build_grid(self) -> None:
+        """Build a grid of fully closed cells (15) and reset visited."""
+        self.grid = [[15 for _ in range(self.width)]
+                     for _ in range(self.height)]
+        self.visited: set[tuple[int, int]] = set()
+
+    def _neighbors(self, x: int, y: int,) -> list[tuple[int, int, str]]:
+        """Return the in-bounds neighbours of cell (x, y).
+
+        Returns:
+            A list of (neighbour_x, neighbour_y, direction_name).
+        """
+        result: list[tuple[int, int, str]] = []
+        for d in DIRECTIONS:
+            name, bit, dx, dy = d
+            nx = x + dx
+            ny = y + dy
+            if 0 <= nx < self.width and 0 <= ny < self.height:
+                result.append((nx, ny, name))
+        return result
