@@ -15,6 +15,8 @@ DIRECTIONS = [
     ("W", 8, -1,  0),   # west:  bit 8, x - 1
 ]
 
+OPPOSITE = {1: 4, 2: 8, 4: 1, 8: 2}
+
 
 class MazeGenerator:
     """Generate a maze on a width x height grid of cells."""
@@ -47,17 +49,32 @@ class MazeGenerator:
                      for _ in range(self.height)]
         self.visited: set[tuple[int, int]] = set()
 
-    def _neighbors(self, x: int, y: int,) -> list[tuple[int, int, str]]:
+    def _neighbors(self, x: int, y: int,) -> list[tuple[int, int, int]]:
         """Return the in-bounds neighbours of cell (x, y).
 
         Returns:
-            A list of (neighbour_x, neighbour_y, direction_name).
+            A list of (neighbour_x, neighbour_y, wall_bit).
         """
-        result: list[tuple[int, int, str]] = []
+        result: list[tuple[int, int, int]] = []
         for d in DIRECTIONS:
-            name, bit, dx, dy = d
+            _name, bit, dx, dy = d
             nx = x + dx
             ny = y + dy
             if 0 <= nx < self.width and 0 <= ny < self.height:
-                result.append((nx, ny, name))
+                result.append((nx, ny, bit))
         return result
+    def _carve(self, x: int, y: int, nx: int, ny: int, bit: int) -> None:
+        """Open the wall between (x, y) and its neighbour (nx, ny).
+
+        Args:
+            x: Column of the current cell.
+            y: Row of the current cell.
+            nx: Column of the neighbour.
+            ny: Row of the neighbour.
+            bit: Wall value on the current cell's side (1, 2, 4 or 8).
+        """
+        self.grid[y][x] &= ~bit
+        self.grid[ny][nx] &= ~OPPOSITE[bit]
+    def _dfs(self, start_x: int, start_y: int) ->None:
+        """Carve a perfect maze with an iterative depth-first search."""
+        self.visited.add((start_x, start_y))
