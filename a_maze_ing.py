@@ -14,7 +14,13 @@ from maze_solver import solve_floodfill
 
 
 def generate_maze(cfg: Config, seed: int | None) -> list[list[int]]:
-    """..."""  # docstring'in aynı kalsın
+    """Generate a maze grid from the configuration and a seed.
+        Args:
+            cfg: The validated configuration.
+            seed: Seed for reproducible generation, or None.
+        Returns:
+            The maze grid, indexed as grid[y][x].
+    """
     generator = MazeGenerator(
         cfg.width, cfg.height, cfg.entry, cfg.exit, cfg.perfect, seed
     )
@@ -50,9 +56,9 @@ def write_maze(grid: list[list[int]], output_file: str) -> None:
         grid: Rows of cells.
         output_file: Path of the output file.
     """
-    with open(output_file, "w") as f:
+    with open(output_file, "w") as maze_file:
         for row in grid:
-            f.write("".join(format(cell, "x") for cell in row) + "\n")
+            maze_file.write("".join(format(cell, "x") for cell in row) + "\n")
 
 
 def write_solution(output_file: str, entry: tuple[int, int],
@@ -64,11 +70,11 @@ def write_solution(output_file: str, entry: tuple[int, int],
         exit_: Exit coordinates as (x, y).
         moves_to_solve: Moves from entry to exit, each one of N, E, S, W.
     """
-    with open(output_file, "a") as f:
-        f.write("\n")
-        f.write(f"{entry[0]},{entry[1]}\n")
-        f.write(f"{exit_[0]},{exit_[1]}\n")
-        f.write("".join(moves_to_solve) + "\n")
+    with open(output_file, "a") as maze_file:
+        maze_file.write("\n")
+        maze_file.write(f"{entry[0]},{entry[1]}\n")
+        maze_file.write(f"{exit_[0]},{exit_[1]}\n")
+        maze_file.write("".join(moves_to_solve) + "\n")
 
 
 def solve_and_save(cfg: Config) -> list[str] | None:
@@ -102,7 +108,7 @@ def run_display(cfg: Config, grid: list[list[int]],
     if cfg.display_mode != "ascii":
         print("MLX display is not available yet, using ASCII.")
     display = AsciiDisplay(grid, cfg.entry, cfg.exit, moves)
-    display.run(regenerate_maze, cfg)
+    display.run_menu(regenerate_maze, cfg)
 
 
 def main(argv: list[str]) -> int:

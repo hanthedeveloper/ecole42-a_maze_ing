@@ -2,6 +2,8 @@
 
 from typing import Callable
 
+from read_validate_config import Config
+
 NORTH = 1
 EAST = 2
 SOUTH = 4
@@ -58,16 +60,16 @@ class AsciiDisplay:
         self.show_path = False
         self.color_index = 0
 
-    def set_maze(self, grid: Grid, moves: list[str]) -> None:
+    def replace_maze(self, grid: Grid, moves: list[str]) -> None:
         """Replace the displayed maze with a newly generated one."""
         self.grid = grid
         self.moves = moves
 
-    def show_shortest(self) -> None:
+    def show_shortest_path(self) -> None:
         """Show or hide the shortest path."""
         self.show_path = not self.show_path
 
-    def next_color(self) -> None:
+    def wall_next_color(self) -> None:
         """Switch to the next wall colour."""
         self.color_index = (self.color_index + 1) % len(WALL_COLORS)
 
@@ -95,44 +97,50 @@ class AsciiDisplay:
             return f"{PATH_FG} * {RESET}"
         return "   "
 
-    def render(self) -> str:
+    def build_maze_string(self) -> str:
         """Build the full maze as a string."""
         color = WALL_COLORS[self.color_index]
         path = self._path_cells() if self.show_path else set()
         lines: list[str] = []
 
-        def wall(text: str) -> str:
+        def color_wall(text: str) -> str:
+            """Wrap a wall piece in the current wall colour."""
             return f"{color}{text}{RESET}"
 
         for y, row in enumerate(self.grid):
-            top = wall("+")
+            top = color_wall("+")
             mid = ""
             for x, cell in enumerate(row):
-                top += wall("---+" if cell & NORTH else "   +")
-                mid += wall("|" if cell & WEST else " ")
+                top += color_wall("---+" if cell & NORTH else "   +")
+                mid += color_wall("|" if cell & WEST else " ")
                 mid += self._cell_content(x, y, cell, path)
-            mid += wall("|" if row[-1] & EAST else " ")
+            mid += color_wall("|" if row[-1] & EAST else " ")
             lines.extend([top, mid])
 
-        bottom = wall("+")
+        bottom = color_wall("+")
         for cell in self.grid[-1]:
-            bottom += wall("---+" if cell & SOUTH else "   +")
+            bottom += color_wall("---+" if cell & SOUTH else "   +")
         lines.append(bottom)
         return "\n".join(lines)
 
-    def show(self) -> None:
+    def print_maze(self) -> None:
         """Clear the terminal and print the maze."""
-        print(CLEAR + self.render())
+        print(CLEAR + self.build_maze_string())
 
-    def run(self, regenerate: Callable[[], NewMaze | None]) -> None:
+    def run_menu(
+        self,
+        regenerate: Callable[[Config], NewMaze | None],
+        cfg: Config,
+    ) -> None:
         """Run the interactive menu loop.
 
         Args:
             regenerate: Function returning a new (grid, moves) pair,
                 or None if the generation failed.
+            cfg: The configuration, passed to regenerate unchanged.
         """
         while True:
-            self.show()
+            self.print_maze()
             print("=== A-Maze-ing ===")
             print("1. Re-generate a new maze")
             print("2. Show / Hide the shortest path")
@@ -148,11 +156,11 @@ class AsciiDisplay:
                 if result is None:
                     input("Generation failed, press Enter to continue...")
                 else:
-                    self.set_maze(*result)
+                    self.replace_maze(*result)
             elif choice == "2":
-                self.show_shortest()
+                self.show_shortest_path()
             elif choice == "3":
-                self.next_color()
+                self.wall_next_color()
             elif choice == "4":
                 print("Bye!")
                 return
