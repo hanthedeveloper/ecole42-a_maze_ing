@@ -5,7 +5,6 @@ content and converts it into a typed :class:`Config` object.
 """
 
 from dataclasses import dataclass
-import sys
 
 REQUIRED_KEYS = ["WIDTH", "HEIGHT", "ENTRY", "EXIT", "OUTPUT_FILE", "PERFECT"]
 ALGORITHMS = ["dfs"]
@@ -119,7 +118,7 @@ def read(config_file: str) -> dict[str, str] | None:
                     print(f"Error: empty key in line '{line}'")
                     return None
                 config_dict[key] = value.strip()
-    except OSError as e:
+    except (OSError, UnicodeDecodeError) as e:
         print(f"Error: cannot read '{config_file}': {e}")
         return None
 
