@@ -102,7 +102,7 @@ def run_display(cfg: Config, grid: list[list[int]],
     if cfg.display_mode != "ascii":
         print("MLX display is not available yet, using ASCII.")
     display = AsciiDisplay(grid, cfg.entry, cfg.exit, moves)
-    display.run(lambda: regenerate_maze(cfg))
+    display.run(regenerate_maze, cfg)
 
 
 def main(argv: list[str]) -> int:

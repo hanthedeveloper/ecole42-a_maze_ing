@@ -144,7 +144,7 @@ class AsciiDisplay:
                 print("\nKeyboard interrupted.")
                 return
             if choice == "1":
-                result = regenerate()
+                result = regenerate(cfg)
                 if result is None:
                     input("Generation failed, press Enter to continue...")
                 else:
