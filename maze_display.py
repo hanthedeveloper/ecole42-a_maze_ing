@@ -1,0 +1,160 @@
+"""ASCII display of the maze for the A-Maze-ing project."""
+
+from typing import Callable
+
+NORTH = 1
+EAST = 2
+SOUTH = 4
+WEST = 8
+CLOSED = 15
+
+RESET = "\033[0m"
+WALL_COLORS: list[str] = [
+    "\033[97m",  # white
+    "\033[93m",  # yellow
+    "\033[92m",  # green
+    "\033[96m",  # cyan
+    "\033[95m",  # magenta
+]
+ENTRY_BG = "\033[42m"
+EXIT_BG = "\033[41m"
+PATTERN_BG = "\033[47m"
+PATH_FG = "\033[94m"
+CLEAR = "\033[H\033[J"
+
+MOVES: dict[str, tuple[int, int]] = {
+    "N": (0, -1),
+    "E": (1, 0),
+    "S": (0, 1),
+    "W": (-1, 0),
+}
+
+Grid = list[list[int]]
+NewMaze = tuple[Grid, list[str]]
+
+
+class AsciiDisplay:
+    """Draw the maze, entry, exit and solution path in the terminal."""
+
+    def __init__(
+        self,
+        grid: Grid,
+        entry: tuple[int, int],
+        exit_: tuple[int, int],
+        moves: list[str],
+    ) -> None:
+        """Store the maze and the display state.
+
+        Args:
+            grid: Rows of cells, each an integer from 0 to 15.
+            entry: Entry coordinates (x, y).
+            exit_: Exit coordinates (x, y).
+            moves: Shortest path, each move one of N, E, S, W.
+        """
+        self.grid = grid
+        self.entry = entry
+        self.exit = exit_
+        self.moves = moves
+        self.show_path = False
+        self.color_index = 0
+
+    def set_maze(self, grid: Grid, moves: list[str]) -> None:
+        """Replace the displayed maze with a newly generated one."""
+        self.grid = grid
+        self.moves = moves
+
+    def show_shortest(self) -> None:
+        """Show or hide the shortest path."""
+        self.show_path = not self.show_path
+
+    def next_color(self) -> None:
+        """Switch to the next wall colour."""
+        self.color_index = (self.color_index + 1) % len(WALL_COLORS)
+
+    def _path_cells(self) -> set[tuple[int, int]]:
+        """Return the set of cells crossed by the solution path."""
+        x, y = self.entry
+        cells: set[tuple[int, int]] = {(x, y)}
+        for step in self.moves:
+            dx, dy = MOVES.get(step, (0, 0))
+            x, y = x + dx, y + dy
+            cells.add((x, y))
+        return cells
+
+    def _cell_content(
+        self, x: int, y: int, cell: int, path: set[tuple[int, int]]
+    ) -> str:
+        """Return the 3-character interior of one cell."""
+        if (x, y) == self.entry:
+            return f"{ENTRY_BG}   {RESET}"
+        if (x, y) == self.exit:
+            return f"{EXIT_BG}   {RESET}"
+        if cell == CLOSED:
+            return f"{PATTERN_BG}   {RESET}"
+        if (x, y) in path:
+            return f"{PATH_FG} * {RESET}"
+        return "   "
+
+    def render(self) -> str:
+        """Build the full maze as a string."""
+        color = WALL_COLORS[self.color_index]
+        path = self._path_cells() if self.show_path else set()
+        lines: list[str] = []
+
+        def wall(text: str) -> str:
+            return f"{color}{text}{RESET}"
+
+        for y, row in enumerate(self.grid):
+            top = wall("+")
+            mid = ""
+            for x, cell in enumerate(row):
+                top += wall("---+" if cell & NORTH else "   +")
+                mid += wall("|" if cell & WEST else " ")
+                mid += self._cell_content(x, y, cell, path)
+            mid += wall("|" if row[-1] & EAST else " ")
+            lines.extend([top, mid])
+
+        bottom = wall("+")
+        for cell in self.grid[-1]:
+            bottom += wall("---+" if cell & SOUTH else "   +")
+        lines.append(bottom)
+        return "\n".join(lines)
+
+    def show(self) -> None:
+        """Clear the terminal and print the maze."""
+        print(CLEAR + self.render())
+
+    def run(self, regenerate: Callable[[], NewMaze | None]) -> None:
+        """Run the interactive menu loop.
+
+        Args:
+            regenerate: Function returning a new (grid, moves) pair,
+                or None if the generation failed.
+        """
+        while True:
+            self.show()
+            print("=== A-Maze-ing ===")
+            print("1. Re-generate a new maze")
+            print("2. Show / Hide the shortest path")
+            print("3. Rotate the wall colours")
+            print("4. Quit")
+            try:
+                choice = input("Choice? (1-4): ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print("\nKeyboard interrupted.")
+                return
+            if choice == "1":
+                result = regenerate()
+                if result is None:
+                    input("Generation failed, press Enter to continue...")
+                else:
+                    self.set_maze(*result)
+            elif choice == "2":
+                self.show_shortest()
+            elif choice == "3":
+                self.next_color()
+            elif choice == "4":
+                print("Bye!")
+                return
+            else:
+                input("Invalid choice (1-4), press Enter to continue...")

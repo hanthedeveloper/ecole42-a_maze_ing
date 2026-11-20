@@ -4,21 +4,42 @@ Flow: read config -> generate maze -> write hex grid -> solve ->
 append the solution to the output file -> display / menu.
 """
 
+import random
 import sys
 
+from maze_display import AsciiDisplay, NewMaze
+from maze_generator import MazeGenerator
 from read_validate_config import Config, give_config
 from maze_solver import solve_floodfill
 
 
 def generate_maze(cfg: Config, seed: int | None) -> list[list[int]]:
-    """Generate a maze from the config and return its grid.
+    """..."""  # docstring'in aynı kalsın
+    generator = MazeGenerator(
+        cfg.width, cfg.height, cfg.entry, cfg.exit, cfg.perfect, seed
+    )
+    return generator.generate()
+
+
+def regenerate_maze(cfg: Config) -> NewMaze | None:
+    """Generate a new maze with a fresh seed, save and solve it.
+
     Args:
         cfg: The validated configuration.
-        seed: Seed to use (the menu passes a new one on regeneration).
     Returns:
-        The maze as rows of cells, each cell an integer from 0 to 15
-        (bit 0=N, 1=E, 2=S, 3=W, 1 means the wall is closed).
+        The new (grid, moves) pair, or None on failure.
     """
+    seed = random.randrange(2**32)
+    try:
+        grid = generate_maze(cfg, seed)
+        write_maze(grid, cfg.output_file)
+    except (OSError, ValueError) as e:
+        print(f"Error: {e}")
+        return None
+    moves = solve_and_save(cfg)
+    if moves is None:
+        return None
+    return grid, moves
 
 
 def write_maze(grid: list[list[int]], output_file: str) -> None:
@@ -69,12 +90,19 @@ def solve_and_save(cfg: Config) -> list[str] | None:
     return moves
 
 
-def run_display(cfg: Config, moves: list[str]) -> None:
+def run_display(cfg: Config, grid: list[list[int]],
+                moves: list[str]) -> None:
     """Draw the maze and run the interactive menu.
+
     Args:
         cfg: The validated configuration.
+        grid: The maze grid.
         moves: The solution path, shown or hidden on request.
     """
+    if cfg.display_mode != "ascii":
+        print("MLX display is not available yet, using ASCII.")
+    display = AsciiDisplay(grid, cfg.entry, cfg.exit, moves)
+    display.run(lambda: regenerate_maze(cfg))
 
 
 def main(argv: list[str]) -> int:
@@ -99,7 +127,7 @@ def main(argv: list[str]) -> int:
     if moves is None:
         return 1
 
-    run_display(cfg, moves)
+    run_display(cfg, grid, moves)
     return 0
 
 
