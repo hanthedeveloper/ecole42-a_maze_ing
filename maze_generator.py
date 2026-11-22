@@ -63,6 +63,7 @@ class MazeGenerator:
             if 0 <= nx < self.width and 0 <= ny < self.height:
                 result.append((nx, ny, bit))
         return result
+
     def _carve(self, x: int, y: int, nx: int, ny: int, bit: int) -> None:
         """Open the wall between (x, y) and its neighbour (nx, ny).
 
@@ -75,7 +76,8 @@ class MazeGenerator:
         """
         self.grid[y][x] &= ~bit
         self.grid[ny][nx] &= ~OPPOSITE[bit]
-    def _dfs(self, start_x: int, start_y: int) ->None:
+
+    def _dfs(self, start_x: int, start_y: int) -> None:
         """Carve a perfect maze with an iterative depth-first search."""
         self.visited.add((start_x, start_y))
         stack: list[tuple[int, int]] = [(start_x, start_y)]
@@ -93,6 +95,7 @@ class MazeGenerator:
             self._carve(x, y, nx, ny, bit)
             self.visited.add((nx, ny))
             stack.append((nx, ny))
+
     def generate(self) -> list[list[int]]:
         """Generate a new maze and return its grid.
 
@@ -103,4 +106,3 @@ class MazeGenerator:
         start_x, start_y = self.entry
         self._dfs(start_x, start_y)
         return self.grid
-        
