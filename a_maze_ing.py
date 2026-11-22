@@ -8,7 +8,7 @@ import random
 import sys
 
 from maze_display import AsciiDisplay, NewMaze
-from maze_generator import MazeGenerator
+from mazegen import MazeGenerator
 from read_validate_config import Config, give_config
 from maze_solver import solve_floodfill
 

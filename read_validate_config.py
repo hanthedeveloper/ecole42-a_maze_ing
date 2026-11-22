@@ -117,6 +117,9 @@ def read(config_file: str) -> dict[str, str] | None:
                 if not key:
                     print(f"Error: empty key in line '{line}'")
                     return None
+                if key in config_dict:
+                    print(f"Error: duplicate key '{key}'")
+                    return None
                 config_dict[key] = value.strip()
     except (OSError, UnicodeDecodeError) as e:
         print(f"Error: cannot read '{config_file}': {e}")
@@ -150,6 +153,9 @@ def validate(config_dict: dict[str, str]) -> bool:
         height = int(config_dict["HEIGHT"])
     except ValueError:
         print("Error: WIDTH and HEIGHT must be integers.")
+        return False
+    if width > 100 or height > 100:
+        print("Error: WIDTH and HEIGHT must be at most 100.")
         return False
     if width <= 0 or height <= 0:
         print("Error: WIDTH and HEIGHT must be greater than 0.")
