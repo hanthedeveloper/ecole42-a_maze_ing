@@ -143,8 +143,13 @@ class MazeGenerator:
             walls = self._closed_walls(x, y)
             if not walls:
                 continue
-            nx, ny, bit = self.rng.choice(walls)
-            self._carve(x, y, nx, ny, bit)
+            self.rng.shuffle(walls)
+            for nx, ny, bit in walls:
+                self._carve(x, y, nx, ny, bit)
+                if not self._makes_3x3(x, y):
+                    break
+                self.grid[y][x] |= bit
+                self.grid[ny][nx] |= OPPOSITE[bit]
 
     def _closed_walls(self, x: int, y: int) -> list[tuple[int, int, int]]:
         """Return the neighbours of (x, y) behind a closed, breakable wall."""
@@ -154,6 +159,22 @@ class MazeGenerator:
             if self.grid[y][x] & bit != 0
             and self.grid[ny][nx] != 15
         ]
+
+    def _makes_3x3(self, x: int, y: int) -> bool:
+        """Return True if a fully open 3x3 area contains cell (x, y)."""
+        for ty in range(y - 2, y + 1):
+            for tx in range(x - 2, x + 1):
+                if (tx < 0 or ty < 0 or tx + 3 > self.width
+                        or ty + 3 > self.height):
+                    continue
+                if all(not self.grid[cy][cx] & 2
+                       for cy in range(ty, ty + 3)
+                       for cx in range(tx, tx + 2)) and \
+                   all(not self.grid[cy][cx] & 4
+                       for cy in range(ty, ty + 2)
+                       for cx in range(tx, tx + 3)):
+                    return True
+        return False
 
     def generate(self) -> list[list[int]]:
         """Generate a new maze and return its grid.
