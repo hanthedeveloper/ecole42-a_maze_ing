@@ -118,6 +118,43 @@ class MazeGenerator:
             self.visited.add((nx, ny))
             stack.append((nx, ny))
 
+    def _open_count(self, x: int, y: int) -> int:
+        """Return how many walls of cell (x, y) are open."""
+        count = 0
+        for _name, bit, _dx, _dy in DIRECTIONS:
+            if self.grid[y][x] & bit == 0:
+                count += 1
+        return count
+
+    def _dead_ends(self) -> list[tuple[int, int]]:
+        """Return every cell that has exactly one open wall."""
+        result: list[tuple[int, int]] = []
+        for y in range(self.height):
+            for x in range(self.width):
+                if self._open_count(x, y) == 1:
+                    result.append((x, y))
+        return result
+
+    def _braid(self) -> None:
+        """Open one extra wall in each dead end to create loops."""
+        for x, y in self._dead_ends():
+            if self._open_count(x, y) != 1:
+                continue
+            walls = self._closed_walls(x, y)
+            if not walls:
+                continue
+            nx, ny, bit = self.rng.choice(walls)
+            self._carve(x, y, nx, ny, bit)
+
+    def _closed_walls(self, x: int, y: int) -> list[tuple[int, int, int]]:
+        """Return the neighbours of (x, y) behind a closed, breakable wall."""
+        return [
+            (nx, ny, bit)
+            for nx, ny, bit in self._neighbors(x, y)
+            if self.grid[y][x] & bit != 0
+            and self.grid[ny][nx] != 15
+        ]
+
     def generate(self) -> list[list[int]]:
         """Generate a new maze and return its grid.
 
@@ -128,4 +165,6 @@ class MazeGenerator:
         self._place_pattern()
         start_x, start_y = self.entry
         self._dfs(start_x, start_y)
+        if not self.perfect:
+            self._braid()
         return self.grid
