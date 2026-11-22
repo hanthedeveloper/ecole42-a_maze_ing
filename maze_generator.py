@@ -17,6 +17,14 @@ DIRECTIONS = [
 
 OPPOSITE = {1: 4, 2: 8, 4: 1, 8: 2}
 
+PATTERN = [
+    "#.#.###",
+    "#.#...#",
+    "###.###",
+    "..#.#..",
+    "..#.###",
+]
+
 
 class MazeGenerator:
     """Generate a maze on a width x height grid of cells."""
@@ -77,6 +85,18 @@ class MazeGenerator:
         self.grid[y][x] &= ~bit
         self.grid[ny][nx] &= ~OPPOSITE[bit]
 
+    def _place_pattern(self) -> None:
+        """Mark the "42" cells as visited so the DFS never opens them."""
+        if self.width < 9 or self.height < 7:
+            print("Error: maze too small for the '42' pattern, skipped.")
+            return
+        ox = (self.width - 7) // 2
+        oy = (self.height - 5) // 2
+        for row_i, row in enumerate(PATTERN):
+            for col_i, char in enumerate(row):
+                if char == "#":
+                    self.visited.add((ox + col_i, oy + row_i))
+
     def _dfs(self, start_x: int, start_y: int) -> None:
         """Carve a perfect maze with an iterative depth-first search."""
         self.visited.add((start_x, start_y))
@@ -103,6 +123,7 @@ class MazeGenerator:
             The grid, indexed as grid[y][x], each cell 0-15.
         """
         self._build_grid()
+        self._place_pattern()
         start_x, start_y = self.entry
         self._dfs(start_x, start_y)
         return self.grid
