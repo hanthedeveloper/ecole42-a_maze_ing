@@ -96,6 +96,8 @@ class MazeGenerator:
             for col_i, char in enumerate(row):
                 if char == "#":
                     self.visited.add((ox + col_i, oy + row_i))
+        if self.entry in self.visited or self.exit in self.visited:
+            raise ValueError("ENTRY or EXIT is on the '42' pattern")
 
     def _dfs(self, start_x: int, start_y: int) -> None:
         """Carve a perfect maze with an iterative depth-first search."""
