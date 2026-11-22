@@ -78,3 +78,29 @@ class MazeGenerator:
     def _dfs(self, start_x: int, start_y: int) ->None:
         """Carve a perfect maze with an iterative depth-first search."""
         self.visited.add((start_x, start_y))
+        stack: list[tuple[int, int]] = [(start_x, start_y)]
+        while stack:
+            x, y = stack[-1]
+            options = [
+                (nx, ny, bit)
+                for nx, ny, bit in self._neighbors(x, y)
+                if (nx, ny) not in self.visited
+            ]
+            if not options:
+                stack.pop()
+                continue
+            nx, ny, bit = self.rng.choice(options)
+            self._carve(x, y, nx, ny, bit)
+            self.visited.add((nx, ny))
+            stack.append((nx, ny))
+    def generate(self) -> list[list[int]]:
+        """Generate a new maze and return its grid.
+
+        Returns:
+            The grid, indexed as grid[y][x], each cell 0-15.
+        """
+        self._build_grid()
+        start_x, start_y = self.entry
+        self._dfs(start_x, start_y)
+        return self.grid
+        
