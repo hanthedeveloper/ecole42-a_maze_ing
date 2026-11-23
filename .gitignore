@@ -5,3 +5,5 @@ maze.txt
 dist/
 build/
 *.egg-info/
+maze_analyzer.py
+mlx-2.2.tgz
