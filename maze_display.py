@@ -123,9 +123,15 @@ class AsciiDisplay:
         lines.append(bottom)
         return "\n".join(lines)
 
+    def has_pattern(self) -> bool:
+        """Return True if the grid contains the fully closed "42" cells."""
+        return any(cell == CLOSED for row in self.grid for cell in row)
+
     def print_maze(self) -> None:
-        """Clear the terminal and print the maze."""
+        """Clear the terminal, print the maze and the "42" notice if needed."""
         print(CLEAR + self.build_maze_string())
+        if not self.has_pattern():
+            print("Error: maze too small for the '42' pattern, skipped.")
 
     def run_menu(
         self,
