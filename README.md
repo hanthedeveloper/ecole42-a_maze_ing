@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by <login1>, <login2>.*
+*This project has been created as part of the 42 curriculum by haincel, abdkaya.*
 
 # A-Maze-ing
 
@@ -101,7 +101,7 @@ is `config.txt`.
 
 ### Validation rules
 
-- `WIDTH` and `HEIGHT` must be integers between 1 and 100.
+- `WIDTH` and `HEIGHT` must be integers between 1 and 1000.
 - `ENTRY` and `EXIT` must be different and inside the maze.
 - `ENTRY` and `EXIT` must not be on a cell of the "42" pattern.
 - `PERFECT` and `ANIMATE` must be `True` or `False`; `SEED` must be an integer.
@@ -210,29 +210,13 @@ integer from 0 to 15 whose bits mark the **closed** walls (`1` = North,
 ```python
 cell = grid[0][0]
 has_north_wall = bool(cell & 1)
-has_east_wall = bool(cell ### Access a solution
-
-The shortest path is computed with a flood fill (BFS) from the exit. It is
-returned as a list of moves, each one of `N`, `E`, `S`, `W`. After
-`generate()`, call `solve()` on the generator, or pass the grid to
-`solve_grid`:
-
-```python
-from mazegen import MazeGenerator, solve_grid
-
-generator = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=True, seed=42)
-grid = generator.generate()
-
-moves = generator.solve()                       # ["E", "S", ...]
-moves = solve_grid(grid, (0, 0), (19, 14))      # same result
+has_east_wall = bool(cell & 2)
 ```
+
+### Access a solution
 
 No file is needed. The main program uses `solve_floodfill` from
 `mazegen.maze_solver`, which reads the output file and calls `solve_grid`.
-
-
-moves = solve_floodfill("maze.txt", (0, 0), (19, 14))   # ["E", "S", ...]
-```
 
 ### Build the package
 
@@ -256,8 +240,36 @@ with `pip install mazegen-1.0.0-py3-none-any.whl`. The license is in
 
 ## Team and project management
 
-- **Roles:** <haincel>: read_validate_config.py, maze_solver.py, maze_display.py, Makefile, README.md, 
-- **Planning:** <initial planning and how it evolved until the end>
+- **Roles:** 
+      -<haincel>: read_validate_config.py, maze_solver.py, maze_display.py, Makefile, README.md
+      -<abdkaya>:
+- **Planning:** We split the work by module and started from the part that
+  everything else depends on, then moved towards the visible result.
+  1. **Configuration first.** We began with `read_validate_config.py`: reading
+     the `KEY=VALUE` file, ignoring comments, and validating every value so
+     that a bad file always ends with a clear error message instead of a crash.
+  2. **Solver and generator.** Next came the solver (a flood fill / BFS from
+     the exit) and the generator (an iterative DFS on a grid of closed cells),
+     each developed and tested on its own. Early on, the plan was to hand the
+     in-memory grid directly from the generator to the solver and the display.
+  3. **Change of data flow.** We then decided that the solver should work on
+     the same hexadecimal data that is written to the output file. Today the
+     program generates the maze, writes the hex grid, reads that file back,
+     solves it, and appends the entry, the exit and the shortest path. This
+     way the solved maze is exactly what is stored in the output file, and
+     the output format is checked on every run.
+  4. **Features on top.** After the base worked we added the centred "42"
+     pattern with the entry/exit check and the warning for mazes that are too
+     small, then the `PERFECT=False` mode (braiding the dead-ends while
+     refusing to create a 3x3 open area), and the interactive ASCII menu.
+     We also fixed the display so that the "42" warning is printed after the
+     screen is cleared and stays visible.
+  5. **Reusable package.** Finally, we moved the generator and the solver into
+     the `mazegen` package. The solver was split so that the real work is
+     done by `solve_grid(grid, entry, exit_)`, which solves directly from a
+     grid; `solve_floodfill` only reads the output file and calls it, and
+     `MazeGenerator.solve()` exposes the same result to package users. After
+     that we rebuilt the wheel and checked it in a clean virtual environment.
 - **What worked well:** the iterative DFS (no recursion limit), seed
   reproducibility, and the 3x3 guard in the braiding pass.
 - **What could be improved:** a graphical display with MiniLibX, more

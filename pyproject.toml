@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = {file = "LICENSE.md"}
 authors = [
-    {name = "your_login"},
+    {name = "haincel"}, {name = "abdkaya"}
 ]
 classifiers = [
     "Programming Language :: Python :: 3",

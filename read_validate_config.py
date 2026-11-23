@@ -154,8 +154,8 @@ def validate(config_dict: dict[str, str]) -> bool:
     except ValueError:
         print("Error: WIDTH and HEIGHT must be integers.")
         return False
-    if width > 100 or height > 100:
-        print("Error: WIDTH and HEIGHT must be at most 100.")
+    if width > 1000 or height > 1000:
+        print("Error: WIDTH and HEIGHT must be at most 1000.")
         return False
     if width <= 0 or height <= 0:
         print("Error: WIDTH and HEIGHT must be greater than 0.")

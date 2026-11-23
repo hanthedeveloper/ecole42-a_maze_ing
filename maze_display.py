@@ -60,6 +60,14 @@ class AsciiDisplay:
         self.show_path = False
         self.color_index = 0
 
+    @staticmethod
+    def _pause(message: str) -> None:
+        """Wait for Enter; end of input or Ctrl-C just continues."""
+        try:
+            input(message)
+        except (EOFError, KeyboardInterrupt):
+            pass
+
     def replace_maze(self, grid: Grid, moves: list[str]) -> None:
         """Replace the displayed maze with a newly generated one."""
         self.grid = grid
@@ -160,7 +168,9 @@ class AsciiDisplay:
             if choice == "1":
                 result = regenerate(cfg)
                 if result is None:
-                    input("Generation failed, press Enter to continue...")
+                    self._pause(
+                        "Generation failed, press Enter to continue..."
+                    )
                 else:
                     self.replace_maze(*result)
             elif choice == "2":
@@ -171,4 +181,4 @@ class AsciiDisplay:
                 print("Bye!")
                 return
             else:
-                input("Invalid choice (1-4), press Enter to continue...")
+                self._pause("Invalid choice (1-4), press Enter to continue...")
