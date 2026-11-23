@@ -92,18 +92,20 @@ def fill(
     return distances
 
 
-def solve_floodfill(file_name: str, entry: tuple[int, int],
-                    exit_: tuple[int, int]) -> list[str]:
-    """Find the shortest path from entry to exit using flood fill.
+def solve_grid(maze: list[list[int]], entry: tuple[int, int],
+               exit_: tuple[int, int]) -> list[str]:
+    """Find the shortest path from entry to exit on a grid.
+
     Args:
-        file_name: Path of the maze output file.
+        maze: Grid of cells as returned by MazeGenerator.generate(),
+            indexed as [y][x].
         entry: Entry coordinates as (x, y).
         exit_: Exit coordinates as (x, y).
+
     Returns:
         The moves from entry to exit, each one of N, E, S, W.
         The list is empty if the exit cannot be reached.
     """
-    maze = read_maze(file_name)
     open_walls = choose_direction(maze)
     filled = fill(maze, exit_, open_walls)
 
@@ -122,3 +124,20 @@ def solve_floodfill(file_name: str, entry: tuple[int, int],
                 y = new_y
                 break
     return final_moves
+
+
+def solve_floodfill(file_name: str, entry: tuple[int, int],
+                    exit_: tuple[int, int]) -> list[str]:
+    """Read a maze output file and solve it.
+
+    Args:
+        file_name: Path of the maze output file.
+        entry: Entry coordinates as (x, y).
+        exit_: Exit coordinates as (x, y).
+
+    Returns:
+        The moves from entry to exit, each one of N, E, S, W.
+        The list is empty if the exit cannot be reached.
+    """
+    maze = read_maze(file_name)
+    return solve_grid(maze, entry, exit_)

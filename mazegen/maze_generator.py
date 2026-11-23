@@ -6,6 +6,7 @@ indexed as grid[y][x].
 """
 
 import random
+from .maze_solver import solve_grid
 
 
 DIRECTIONS = [
@@ -189,3 +190,13 @@ class MazeGenerator:
         if not self.perfect:
             self._braid()
         return self.grid
+
+    def solve(self) -> list[str]:
+        """Return the shortest path from entry to exit.
+
+        Call generate() first.
+
+        Returns:
+            The moves from entry to exit, each one of N, E, S, W.
+        """
+        return solve_grid(self.grid, self.entry, self.exit)

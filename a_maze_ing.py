@@ -10,7 +10,7 @@ import sys
 from maze_display import AsciiDisplay, NewMaze
 from mazegen import MazeGenerator
 from read_validate_config import Config, give_config
-from maze_solver import solve_floodfill
+from mazegen.maze_solver import solve_floodfill
 
 
 def generate_maze(cfg: Config, seed: int | None) -> list[list[int]]:

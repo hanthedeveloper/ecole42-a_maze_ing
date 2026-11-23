@@ -169,9 +169,10 @@ and the external borders are always closed.
 
 ## Reusable code
 
-The generation logic is the class `MazeGenerator`, in the standalone package
-`mazegen` (`mazegen/maze_generator.py`). It uses only the standard library and
-does not depend on the rest of the project.
+The generation and solving logic live in the standalone package `mazegen`:
+the class `MazeGenerator` (`mazegen/maze_generator.py`) and the function
+`solve_grid` (`mazegen/maze_solver.py`). The package uses only the standard
+library and does not depend on the rest of the project.
 
 ### Instantiate and use
 
@@ -209,22 +210,27 @@ integer from 0 to 15 whose bits mark the **closed** walls (`1` = North,
 ```python
 cell = grid[0][0]
 has_north_wall = bool(cell & 1)
-has_east_wall = bool(cell & 2)
-```
+has_east_wall = bool(cell ### Access a solution
 
-A cell equal to `15` (all walls closed) belongs to the "42" pattern.
-
-### Access a solution
-
-The shortest path is computed by `solve_floodfill` in `maze_solver.py`. It reads
-a maze file in the output format and returns the moves from the entry to the
-exit:
+The shortest path is computed with a flood fill (BFS) from the exit. It is
+returned as a list of moves, each one of `N`, `E`, `S`, `W`. After
+`generate()`, call `solve()` on the generator, or pass the grid to
+`solve_grid`:
 
 ```python
-from a_maze_ing import write_maze
-from maze_solver import solve_floodfill
+from mazegen import MazeGenerator, solve_grid
 
-write_maze(grid, "maze.txt")
+generator = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=True, seed=42)
+grid = generator.generate()
+
+moves = generator.solve()                       # ["E", "S", ...]
+moves = solve_grid(grid, (0, 0), (19, 14))      # same result
+```
+
+No file is needed. The main program uses `solve_floodfill` from
+`mazegen.maze_solver`, which reads the output file and calls `solve_grid`.
+
+
 moves = solve_floodfill("maze.txt", (0, 0), (19, 14))   # ["E", "S", ...]
 ```
 
