@@ -215,6 +215,21 @@ has_east_wall = bool(cell & 2)
 
 ### Access a solution
 
+The shortest path is computed with a flood fill (BFS) from the exit. It is
+returned as a list of moves, each one of `N`, `E`, `S`, `W`. After
+`generate()`, call `solve()` on the generator, or pass the grid to
+`solve_grid`:
+
+```python
+from mazegen import MazeGenerator, solve_grid
+
+generator = MazeGenerator(20, 15, (0, 0), (19, 14), perfect=True, seed=42)
+grid = generator.generate()
+
+moves = generator.solve()                       # ["E", "S", ...]
+moves = solve_grid(grid, (0, 0), (19, 14))      # same result
+```
+
 No file is needed. The main program uses `solve_floodfill` from
 `mazegen.maze_solver`, which reads the output file and calls `solve_grid`.
 
@@ -240,9 +255,9 @@ with `pip install mazegen-1.0.0-py3-none-any.whl`. The license is in
 
 ## Team and project management
 
-- **Roles:** 
-      -<haincel>: read_validate_config.py, maze_solver.py, maze_display.py, Makefile, README.md
-      -<abdkaya>:
+- **Roles:**
+  - haincel: read_validate_config.py, maze_solver.py, maze_display.py, Makefile, README.md
+  - abdkaya: <gerçek rollerini yaz>
 - **Planning:** We split the work by module and started from the part that
   everything else depends on, then moved towards the visible result.
   1. **Configuration first.** We began with `read_validate_config.py`: reading
