@@ -257,7 +257,7 @@ with `pip install mazegen-1.0.0-py3-none-any.whl`. The license is in
 
 - **Roles:**
   - haincel: read_validate_config.py, maze_solver.py, maze_display.py, Makefile, README.md
-  - abdkaya: <gerçek rollerini yaz>
+  - abdkaya: maze_generator.py, pacman mode, 42 logo, mazegen package, LICENSE.md
 - **Planning:** We split the work by module and started from the part that
   everything else depends on, then moved towards the visible result.
   1. **Configuration first.** We began with `read_validate_config.py`: reading

@@ -22,7 +22,7 @@ ENTRY_BG = "\033[42m"
 EXIT_BG = "\033[41m"
 PATTERN_BG = "\033[47m"
 PATH_FG = "\033[94m"
-CLEAR = "\033[H\033[J"
+CLEAR = "\033[2J\033[3J\033[H"
 
 MOVES: dict[str, tuple[int, int]] = {
     "N": (0, -1),
@@ -36,7 +36,16 @@ NewMaze = tuple[Grid, list[str]]
 
 
 class AsciiDisplay:
-    """Draw the maze, entry, exit and solution path in the terminal."""
+    """Draw the maze, entry, exit and solution path in the terminal.
+
+    Attributes:
+        grid: Rows of cells, each an integer from 0 to 15.
+        entry: Entry coordinates (x, y).
+        exit: Exit coordinates (x, y).
+        moves: Shortest path, each move one of N, E, S, W.
+        show_path: True if the shortest path is currently displayed.
+        color_index: Index of the current wall colour in WALL_COLORS.
+    """
 
     def __init__(
         self,
@@ -62,14 +71,23 @@ class AsciiDisplay:
 
     @staticmethod
     def _pause(message: str) -> None:
-        """Wait for Enter; end of input or Ctrl-C just continues."""
+        """Wait for Enter; end of input or Ctrl-C just continues.
+
+        Args:
+            message: Text shown to the user while waiting.
+        """
         try:
             input(message)
         except (EOFError, KeyboardInterrupt):
             pass
 
     def replace_maze(self, grid: Grid, moves: list[str]) -> None:
-        """Replace the displayed maze with a newly generated one."""
+        """Replace the displayed maze with a newly generated one.
+
+        Args:
+            grid: Rows of cells of the new maze.
+            moves: Shortest path of the new maze.
+        """
         self.grid = grid
         self.moves = moves
 
@@ -82,7 +100,12 @@ class AsciiDisplay:
         self.color_index = (self.color_index + 1) % len(WALL_COLORS)
 
     def _path_cells(self) -> set[tuple[int, int]]:
-        """Return the set of cells crossed by the solution path."""
+        """Return the set of cells crossed by the solution path.
+
+        Returns:
+            The (x, y) coordinates of every cell on the path, entry
+            included.
+        """
         x, y = self.entry
         cells: set[tuple[int, int]] = {(x, y)}
         for step in self.moves:
@@ -94,7 +117,18 @@ class AsciiDisplay:
     def _cell_content(
         self, x: int, y: int, cell: int, path: set[tuple[int, int]]
     ) -> str:
-        """Return the 3-character interior of one cell."""
+        """Return the 3-character interior of one cell.
+
+        Args:
+            x: Column of the cell.
+            y: Row of the cell.
+            cell: Wall value of the cell, from 0 to 15.
+            path: Cells crossed by the solution path (empty if hidden).
+
+        Returns:
+            The text to print inside the cell: entry, exit, "42"
+            pattern, path marker or blank space.
+        """
         if (x, y) == self.entry:
             return f"{ENTRY_BG}   {RESET}"
         if (x, y) == self.exit:
@@ -106,13 +140,24 @@ class AsciiDisplay:
         return "   "
 
     def build_maze_string(self) -> str:
-        """Build the full maze as a string."""
+        """Build the full maze as a string.
+
+        Returns:
+            The coloured, multi-line text representation of the maze.
+        """
         color = WALL_COLORS[self.color_index]
         path = self._path_cells() if self.show_path else set()
         lines: list[str] = []
 
         def color_wall(text: str) -> str:
-            """Wrap a wall piece in the current wall colour."""
+            """Wrap a wall piece in the current wall colour.
+
+            Args:
+                text: The wall characters to colour.
+
+            Returns:
+                The text surrounded by the colour and reset codes.
+            """
             return f"{color}{text}{RESET}"
 
         for y, row in enumerate(self.grid):
@@ -132,7 +177,11 @@ class AsciiDisplay:
         return "\n".join(lines)
 
     def has_pattern(self) -> bool:
-        """Return True if the grid contains the fully closed "42" cells."""
+        """Check whether the grid contains the fully closed "42" cells.
+
+        Returns:
+            True if at least one cell is fully closed, False otherwise.
+        """
         return any(cell == CLOSED for row in self.grid for cell in row)
 
     def print_maze(self) -> None:

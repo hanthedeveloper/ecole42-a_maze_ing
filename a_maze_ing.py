@@ -15,11 +15,13 @@ from mazegen.maze_solver import solve_floodfill
 
 def generate_maze(cfg: Config, seed: int | None) -> list[list[int]]:
     """Generate a maze grid from the configuration and a seed.
-        Args:
-            cfg: The validated configuration.
-            seed: Seed for reproducible generation, or None.
-        Returns:
-            The maze grid, indexed as grid[y][x].
+
+    Args:
+        cfg: The validated configuration.
+        seed: Seed for reproducible generation, or None.
+
+    Returns:
+        The maze grid, indexed as grid[y][x].
     """
     generator = MazeGenerator(
         cfg.width, cfg.height, cfg.entry, cfg.exit, cfg.perfect, seed
@@ -32,6 +34,7 @@ def regenerate_maze(cfg: Config) -> NewMaze | None:
 
     Args:
         cfg: The validated configuration.
+
     Returns:
         The new (grid, moves) pair, or None on failure.
     """
@@ -50,11 +53,16 @@ def regenerate_maze(cfg: Config) -> NewMaze | None:
 
 def write_maze(grid: list[list[int]], output_file: str) -> None:
     """Write the maze grid as one hexadecimal digit per cell.
+
     The file is opened in "w" mode, so it starts clean on every call.
     The entry, exit and path lines are added later by write_solution.
+
     Args:
         grid: Rows of cells.
         output_file: Path of the output file.
+
+    Raises:
+        OSError: If the file cannot be opened or written.
     """
     with open(output_file, "w") as maze_file:
         for row in grid:
@@ -64,11 +72,15 @@ def write_maze(grid: list[list[int]], output_file: str) -> None:
 def write_solution(output_file: str, entry: tuple[int, int],
                    exit_: tuple[int, int], moves_to_solve: list[str]) -> None:
     """Append the entry, exit and solution path to an output file.
+
     Args:
         output_file: Path of the maze output file.
         entry: Entry coordinates as (x, y).
         exit_: Exit coordinates as (x, y).
         moves_to_solve: Moves from entry to exit, each one of N, E, S, W.
+
+    Raises:
+        OSError: If the file cannot be opened or written.
     """
     with open(output_file, "a") as maze_file:
         maze_file.write("\n")
@@ -79,8 +91,10 @@ def write_solution(output_file: str, entry: tuple[int, int],
 
 def solve_and_save(cfg: Config) -> list[str] | None:
     """Solve the maze stored in the output file and append the path.
+
     Args:
         cfg: The validated configuration.
+
     Returns:
         The moves from entry to exit, or None if solving failed.
     """
@@ -113,8 +127,10 @@ def run_display(cfg: Config, grid: list[list[int]],
 
 def main(argv: list[str]) -> int:
     """Run the whole program.
+
     Args:
         argv: The command-line arguments (sys.argv).
+
     Returns:
         0 on success, 1 on error.
     """

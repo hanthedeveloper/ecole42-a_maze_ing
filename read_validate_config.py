@@ -13,7 +13,8 @@ DISPLAY_MODES = ["ascii", "mlx"]
 
 @dataclass
 class Config:
-    """
+    """Typed configuration of the maze generator.
+
     Attributes:
         width: Maze width, in number of cells.
         height: Maze height, in number of cells.
@@ -42,10 +43,13 @@ class Config:
 
 def parse_point(value: str) -> tuple[int, int]:
     """Parse a coordinate string of the form ``"x,y"``.
+
     Args:
         value: The raw string to parse.
+
     Returns:
         A tuple of integers.
+
     Raises:
         ValueError: If the string does not contain exactly two
             comma-separated parts, or if a part is not an integer.
@@ -59,10 +63,13 @@ def parse_point(value: str) -> tuple[int, int]:
 
 def parse_config(config_dict: dict[str, str]) -> Config:
     """Build a :class:`Config` from an already validated dictionary.
+
     This function does not re-check the values.
+
     Args:
         config_dict: Mapping of configuration keys to their raw string
             values, as returned by :func:`read`.
+
     Returns:
         A fully populated :class:`Config` instance. Optional keys that are
         missing from ``config_dict`` keep their default values.
@@ -90,11 +97,14 @@ def parse_config(config_dict: dict[str, str]) -> Config:
 
 def read(config_file: str) -> dict[str, str] | None:
     """Read a configuration file into a dictionary.
+
     Empty lines and lines starting with ``#`` are ignored. Every other
-    line must follow the ``KEY=VALUE`` format. Error message is printed
-    on failure.
+    line must follow the ``KEY=VALUE`` format. An error message is
+    printed on failure.
+
     Args:
         config_file: Path to the configuration file.
+
     Returns:
         A dictionary mapping each key to its stripped string value, or
         ``None`` if the file cannot be read or contains a malformed line.
@@ -130,15 +140,18 @@ def read(config_file: str) -> dict[str, str] | None:
 
 def validate(config_dict: dict[str, str]) -> bool:
     """Check that a configuration dictionary is complete and consistent.
+
     Verifies that all mandatory keys are present; ``WIDTH`` and
     ``HEIGHT`` are positive integers, ``PERFECT`` is a boolean
     string, ``ENTRY`` and ``EXIT`` are distinct points inside the
     maze, and that the optional keys (``SEED``, ``ANIMATE``,
     ``ALGORITHM``, ``DISPLAY_MODE``) hold valid values when present. An
-    error message is printed for a problem found.
+    error message is printed for each problem found.
+
     Args:
         config_dict: Mapping of configuration keys to their raw string
             values, as returned by :func:`read`.
+
     Returns:
         ``True`` if the configuration is valid, ``False`` otherwise.
     """
@@ -208,12 +221,15 @@ def validate(config_dict: dict[str, str]) -> bool:
 
 def give_config(arg: list[str]) -> Config | None:
     """Run the full configuration pipeline from the command line.
+
     Checks the command-line arguments, reads the configuration file,
     validates it and converts it into a :class:`Config`. Error messages
     are printed by the helper functions on failure.
+
     Args:
-        arg: The command-line arguments. It must
-            contain exactly the script name and the config file path.
+        arg: The command-line arguments. It must contain exactly the
+            script name and the config file path.
+
     Returns:
         A :class:`Config` instance, or ``None`` if the usage is wrong or
         the configuration is unreadable or invalid.
